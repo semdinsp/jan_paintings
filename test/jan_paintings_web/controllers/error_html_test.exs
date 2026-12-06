@@ -29,4 +29,73 @@ defmodule JanPaintingsWeb.ErrorHTMLTest do
     assert body =~ ~r/<nav[^>]*aria-label="Main"/
     assert body =~ "Page not found"
   end
+
+  describe "related prints on the 404 page" do
+    test "an old site URL suggests the print it named", %{conn: conn} do
+      body =
+        conn
+        |> get("/BOYVIN%20Rene%20Queen%20Ino%20addressing%20the%20farmers.html")
+        |> html_response(404)
+
+      assert body =~ ~s(id="related-prints")
+      assert body =~ "Perhaps you were looking for"
+      assert body =~ ~s(href="/prints/old-masters/boyvin-queen-ino-addressing)
+    end
+
+    # PrintController raises its 404, which the test adapter re-raises, so the
+    # rendered page comes from assert_error_sent.
+    test "a stale print link suggests related prints", %{conn: conn} do
+      {404, _headers, body} =
+        assert_error_sent 404, fn ->
+          get(conn, "/prints/old-masters/dusart-fiddler-in-an-old-inn")
+        end
+
+      assert body =~ ~s(href="/prints/old-masters/dusart-fiddler-in-an-inn")
+    end
+
+    test "no related prints leaves the section out", %{conn: conn} do
+      for path <- ["/no-such-page-xyzzy", "/.html", "/wp-login.php"] do
+        body = conn |> get(path) |> html_response(404)
+        assert body =~ "Page not found"
+        refute body =~ "related-prints"
+      end
+
+      {404, _headers, body} =
+        assert_error_sent 404, fn -> get(conn, "/prints/old-masters/zzqx") end
+
+      refute body =~ "related-prints"
+    end
+
+    test "adversarial URLs still get a plain 404 page" do
+      for path <- [
+            "/%",
+            "/%zz%E0%A4%A",
+            "/%FF%FE%C3",
+            "/%3Cscript%3Ealert(1)%3C%2Fscript%3E",
+            "/'%20OR%201=1;--",
+            "/%2e%2e/%2e%2e/etc/passwd",
+            "/%00",
+            "/" <> String.duplicate("a", 5_000)
+          ] do
+        body = build_conn() |> get(path) |> html_response(404)
+        assert body =~ "Page not found", "no 404 page for #{inspect(path)}"
+        refute body =~ "related-prints", "unexpected suggestions for #{inspect(path)}"
+        refute body =~ "<script>alert"
+      end
+    end
+
+    test "matched words from the URL are never echoed into the page", %{conn: conn} do
+      body = conn |> get("/BOYVIN%3Cscript%3Ealert(1)%3C%2Fscript%3E") |> html_response(404)
+      assert body =~ ~s(id="related-prints")
+      refute body =~ "<script>alert"
+    end
+
+    test "only GET requests get suggestions" do
+      assert JanPaintingsWeb.ErrorHTML.related_prints(%{
+               conn: %Plug.Conn{method: "POST", request_path: "/boyvin"}
+             }) == []
+
+      assert JanPaintingsWeb.ErrorHTML.related_prints(%{}) == []
+    end
+  end
 end
