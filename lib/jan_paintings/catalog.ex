@@ -197,6 +197,95 @@ defmodule JanPaintings.Catalog do
 
   def search(prints, _query), do: prints
 
+  # Long enough for any real print URL; anything past this is ignored.
+  @max_path_bytes 300
+  @max_path_terms 12
+  # Words that say nothing about which print was meant: file extensions,
+  # route names and the commonest English, French and German title words.
+  @path_stopwords ~w(html htm php asp aspx jsp cgi index www page pages prints print
+                     the and from with for after its into plate plates set
+                     les des une aux par sur dans der die das und von)
+
+  @doc """
+  Published prints related to a URL path that did not match a page, best
+  first, for suggestions on the 404 page. Returns `[]` when nothing matches.
+
+  The original site used paths like
+  `/BOYVIN%20Rene%20Queen%20Ino%20addressing%20the%20farmers.html`, made of
+  the artist's name and the title. The path is percent-decoded and split into
+  words, which are matched whole against each print's artist (weighted
+  higher, so the surname at the front of an old path counts most) and title,
+  ignoring case and accents. A leading `/prints/<category>/` is dropped, so a
+  stale print link is matched on its slug alone.
+
+  Any path is accepted: malformed percent-encoding, invalid UTF-8 and
+  overlong paths are tolerated, and only letters and digits are ever compared.
+  """
+  def related_to_path(path, limit \\ 6)
+
+  def related_to_path(path, limit) when is_binary(path) and is_integer(limit) and limit > 0 do
+    case path_terms(path) do
+      [] -> []
+      terms -> rank_related(list_prints(), terms, limit)
+    end
+  end
+
+  def related_to_path(_path, _limit), do: []
+
+  defp path_terms(path) do
+    path
+    |> binary_part(0, min(byte_size(path), @max_path_bytes))
+    |> safe_decode()
+    |> String.replace_invalid(" ")
+    |> fold()
+    |> String.split("/", trim: true)
+    |> drop_route_prefix()
+    |> Enum.flat_map(&String.split(&1, ~r/[^\p{L}\p{N}]+/u, trim: true))
+    |> Enum.filter(&(String.length(&1) >= 3 and &1 not in @path_stopwords))
+    |> Enum.uniq()
+    |> Enum.take(@max_path_terms)
+  end
+
+  # URI.decode/1 raises on a stray "%"; keep the raw text then.
+  defp safe_decode(text) do
+    URI.decode(text)
+  rescue
+    ArgumentError -> text
+  end
+
+  defp drop_route_prefix(["prints", category | rest]) do
+    if get_category(category), do: rest, else: [category | rest]
+  end
+
+  defp drop_route_prefix(["prints" | rest]), do: rest
+  defp drop_route_prefix(segments), do: segments
+
+  defp rank_related(prints, terms, limit) do
+    prints
+    |> Enum.map(&{related_score(&1, terms), &1})
+    |> Enum.filter(fn {score, _print} -> score > 0 end)
+    # Stable sort: equal scores keep catalogue order.
+    |> Enum.sort_by(fn {score, _print} -> score end, :desc)
+    |> Enum.take(limit)
+    |> Enum.map(fn {_score, print} -> print end)
+  end
+
+  defp related_score(print, terms) do
+    artist = words(print.artist)
+    title = words(plain_title(print.title))
+
+    Enum.reduce(terms, 0, fn term, score ->
+      cond do
+        MapSet.member?(artist, term) -> score + 3
+        MapSet.member?(title, term) -> score + 1
+        true -> score
+      end
+    end)
+  end
+
+  defp words(text),
+    do: text |> fold() |> String.split(~r/[^\p{L}\p{N}]+/u, trim: true) |> MapSet.new()
+
   defp fold(text) do
     text
     |> String.normalize(:nfd)

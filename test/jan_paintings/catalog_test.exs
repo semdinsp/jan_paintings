@@ -82,6 +82,113 @@ defmodule JanPaintings.CatalogTest do
     end
   end
 
+  describe "related_to_path/2" do
+    @old_url "/BOYVIN%20Rene%20Queen%20Ino%20addressing%20the%20farmers.html"
+
+    test "finds the print an old site URL named, ranked first" do
+      assert [first | _] = Catalog.related_to_path(@old_url)
+      assert first.artist == "BOYVIN, Réné"
+      assert first.title =~ "Queen Ino"
+    end
+
+    test "matches the artist alone, ignoring case and accents" do
+      related = Catalog.related_to_path("/boyvin.html")
+      assert related != []
+      assert Enum.all?(related, &(&1.artist =~ "BOYVIN"))
+    end
+
+    test "ranks artist matches above title-only matches" do
+      assert [first | _] = Catalog.related_to_path("/TISSOT-fiddler")
+      assert first.artist =~ "TISSOT"
+    end
+
+    test "matches a stale print link on its slug, not the route words" do
+      assert [first | _] = Catalog.related_to_path("/prints/modern/dusart-fiddler-in-an-old-inn")
+      assert first.slug == "dusart-fiddler-in-an-inn"
+
+      # A print path whose slug says nothing gives nothing, though
+      # "prints" and the category name appear in it.
+      assert Catalog.related_to_path("/prints/old-masters/zzqx") == []
+      assert Catalog.related_to_path("/prints/canadian") == []
+    end
+
+    test "respects the limit" do
+      assert length(Catalog.related_to_path("/boyvin-dusart-tissot-neilson", 2)) == 2
+    end
+
+    test "gives nothing when nothing is related" do
+      assert Catalog.related_to_path("/no-such-page-xyzzy") == []
+      assert Catalog.related_to_path("/wp-login.php") == []
+    end
+
+    test "gives nothing for blank or wordless paths" do
+      for path <- [
+            "",
+            "/",
+            "//",
+            "/.html",
+            "/-_-",
+            "/%20%20",
+            "/a/b/c",
+            "/12",
+            "/the-and-of.html"
+          ] do
+        assert Catalog.related_to_path(path) == [], "expected no suggestions for #{inspect(path)}"
+      end
+    end
+
+    test "gives nothing for non-string paths or bad limits" do
+      assert Catalog.related_to_path(nil) == []
+      assert Catalog.related_to_path(123) == []
+      assert Catalog.related_to_path(@old_url, 0) == []
+      assert Catalog.related_to_path(@old_url, -1) == []
+    end
+
+    test "tolerates malformed percent-encoding" do
+      for path <- ["/%", "/%zz", "/BOYVIN%2", "/BOYVIN%%20Ino", "/%E0%A4%A"] do
+        assert is_list(Catalog.related_to_path(path))
+      end
+
+      assert [%{artist: "BOYVIN, Réné"} | _] = Catalog.related_to_path("/BOYVIN%zz")
+    end
+
+    test "tolerates invalid UTF-8, raw or percent-encoded" do
+      assert Catalog.related_to_path("/%FF%FE%C3") == []
+      assert Catalog.related_to_path(<<"/", 0xFF, 0xFE>>) == []
+      assert [%{artist: "BOYVIN, Réné"} | _] = Catalog.related_to_path("/BOYVIN%FF%C3Ino")
+    end
+
+    test "treats markup, SQL, regex and traversal characters as separators" do
+      for path <- [
+            "/<script>alert(1)</script>",
+            "/'%20OR%201=1;--",
+            "/../../etc/passwd",
+            "/.*.*.*.*.*.*.*.*",
+            "/%00%00",
+            "/(((((((((("
+          ] do
+        assert Catalog.related_to_path(path) == [], "expected no suggestions for #{inspect(path)}"
+      end
+
+      assert [%{artist: "BOYVIN, Réné"} | _] =
+               Catalog.related_to_path("/<b>BOYVIN</b>%00Ino';DROP TABLE prints;--")
+    end
+
+    test "only looks at the start of an overlong path" do
+      assert [%{artist: "BOYVIN, Réné"} | _] =
+               Catalog.related_to_path("/BOYVIN-" <> String.duplicate("x", 1_000_000))
+
+      assert Catalog.related_to_path("/" <> String.duplicate("a", 400) <> "/BOYVIN") == []
+      assert Catalog.related_to_path(String.duplicate("/aaa", 100_000)) == []
+    end
+
+    test "leaves out drafts" do
+      print = Catalog.get_print("dusart-fiddler-in-an-inn")
+      {:ok, _} = Catalog.set_status(print, "draft")
+      refute Enum.any?(Catalog.related_to_path("/dusart-fiddler"), &(&1.slug == print.slug))
+    end
+  end
+
   describe "artist_query/1" do
     test "is the surname and first given name" do
       assert Catalog.artist_query(%{artist: "BONNET, Louis-Marin direxit"}) == "BONNET Louis"
