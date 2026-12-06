@@ -11,4 +11,15 @@
       <li><.link navigate={~p"/contact"} class="link">Contact us</.link> about a print</li>
     </ul>
   </section>
+
+  <section
+    :if={(related = related_prints(assigns)) != []}
+    id="related-prints"
+    class="mt-6 border-t border-rule pt-8"
+  >
+    <h2 class="type-h2">Perhaps you were looking for</h2>
+    <div class="print-grid mt-8">
+      <.print_card :for={print <- related} print={print} />
+    </div>
+  </section>
 </Layouts.app>
