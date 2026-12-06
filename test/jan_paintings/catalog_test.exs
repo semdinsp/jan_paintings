@@ -184,6 +184,8 @@ defmodule JanPaintings.CatalogTest do
 
     test "leaves out drafts" do
       print = Catalog.get_print("dusart-fiddler-in-an-inn")
+      assert Enum.any?(Catalog.related_to_path("/dusart-fiddler"), &(&1.slug == print.slug))
+
       {:ok, _} = Catalog.set_status(print, "draft")
       refute Enum.any?(Catalog.related_to_path("/dusart-fiddler"), &(&1.slug == print.slug))
     end

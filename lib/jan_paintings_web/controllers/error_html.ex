@@ -30,6 +30,10 @@ defmodule JanPaintingsWeb.ErrorHTML do
     error ->
       Logger.warning("404 suggestions failed: " <> Exception.message(error))
       []
+  catch
+    :exit, reason ->
+      Logger.warning("404 suggestions failed: " <> inspect(reason))
+      []
   end
 
   def related_prints(_assigns), do: []

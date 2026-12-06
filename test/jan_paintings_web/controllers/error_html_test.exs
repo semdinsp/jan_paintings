@@ -90,6 +90,24 @@ defmodule JanPaintingsWeb.ErrorHTMLTest do
       refute body =~ "<script>alert"
     end
 
+    test "a failing lookup logs a warning and gives no suggestions" do
+      assigns = %{conn: %Plug.Conn{method: "GET", request_path: "/boyvin"}}
+      parent = self()
+
+      # A bare spawn has no $callers, so the Ecto sandbox refuses it a
+      # connection and the lookup raises, as it would with the database down.
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          spawn(fn ->
+            send(parent, {:related, JanPaintingsWeb.ErrorHTML.related_prints(assigns)})
+          end)
+
+          assert_receive {:related, []}, 5_000
+        end)
+
+      assert log =~ "404 suggestions failed"
+    end
+
     test "only GET requests get suggestions" do
       assert JanPaintingsWeb.ErrorHTML.related_prints(%{
                conn: %Plug.Conn{method: "POST", request_path: "/boyvin"}

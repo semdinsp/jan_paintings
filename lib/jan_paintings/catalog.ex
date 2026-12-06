@@ -246,7 +246,8 @@ defmodule JanPaintings.Catalog do
     |> Enum.take(@max_path_terms)
   end
 
-  # URI.decode/1 raises on a stray "%"; keep the raw text then.
+  # Recent Elixir leaves a stray "%" as it is; older versions (mix.exs allows
+  # ~> 1.17) raise on one instead, so keep the raw text then.
   defp safe_decode(text) do
     URI.decode(text)
   rescue
