@@ -11,6 +11,16 @@ defmodule JanPaintingsWeb.ErrorHTMLTest do
     assert html =~ ~s(href="/contact")
   end
 
+  test "the 404 page shows the under-construction notice under the heading" do
+    html = render_to_string(JanPaintingsWeb.ErrorHTML, "404", "html", [])
+
+    assert html =~
+             ~r{</h1>\s*<p id="under-construction"[^>]*>\s*Please search again within the site while it is under construction\.}
+
+    assert html =~ "We do have the print"
+    assert html =~ "We apologize for the inconvenience."
+  end
+
   test "renders a branded 500 page" do
     html = render_to_string(JanPaintingsWeb.ErrorHTML, "500", "html", [])
     assert html =~ ~r/<h1[^>]*>Something went wrong<\/h1>/
