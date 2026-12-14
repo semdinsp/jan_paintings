@@ -11,6 +11,7 @@
       or <.link navigate={~p"/contact"} class="link">contact us</.link>
       and we'll find the print for you.
     </p>
+    <.search_form id="not-found-search" class="max-w-lg" />
     <div :if={related != []} id="related-prints" class="print-grid pt-2">
       <.print_card :for={print <- related} print={print} />
     </div>

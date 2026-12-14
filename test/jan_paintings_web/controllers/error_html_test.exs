@@ -18,6 +18,12 @@ defmodule JanPaintingsWeb.ErrorHTMLTest do
     refute html =~ "Click on an image"
   end
 
+  test "the 404 page has a search box that searches the print list" do
+    html = render_to_string(JanPaintingsWeb.ErrorHTML, "404", "html", [])
+    assert html =~ ~r{<form[^>]*id="not-found-search"[^>]*action="/prints"[^>]*method="get"}
+    assert html =~ ~s(name="q")
+  end
+
   test "renders a branded 500 page" do
     html = render_to_string(JanPaintingsWeb.ErrorHTML, "500", "html", [])
     assert html =~ ~r/<h1[^>]*>Something went wrong<\/h1>/

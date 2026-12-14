@@ -9,7 +9,7 @@ defmodule JanPaintingsWeb.ErrorHTML do
 
   require Logger
 
-  import JanPaintingsWeb.PageHTML, only: [print_card: 1]
+  import JanPaintingsWeb.PageHTML, only: [print_card: 1, search_form: 1]
 
   embed_templates "error_html/*"
 
