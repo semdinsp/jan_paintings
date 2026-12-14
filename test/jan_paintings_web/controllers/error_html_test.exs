@@ -6,19 +6,16 @@ defmodule JanPaintingsWeb.ErrorHTMLTest do
 
   test "renders a branded 404 page with links back into the site" do
     html = render_to_string(JanPaintingsWeb.ErrorHTML, "404", "html", [])
-    assert html =~ ~r/<h1[^>]*>Page not found<\/h1>/
+    assert html =~ ~r/<h1[^>]*>Website being updated<\/h1>/
+    refute html =~ "Page not found"
     assert html =~ ~s(href="/prints")
     assert html =~ ~s(href="/contact")
   end
 
-  test "the 404 page shows the under-construction notice under the heading" do
+  test "without suggestions the 404 page asks visitors to browse or contact us" do
     html = render_to_string(JanPaintingsWeb.ErrorHTML, "404", "html", [])
-
-    assert html =~
-             ~r{</h1>\s*<p id="under-construction"[^>]*>\s*Please search again within the site while it is under construction\.}
-
-    assert html =~ "We do have the print"
-    assert html =~ "We apologize for the inconvenience."
+    assert html =~ "browse the website"
+    refute html =~ "Click on an image"
   end
 
   test "renders a branded 500 page" do
@@ -37,7 +34,7 @@ defmodule JanPaintingsWeb.ErrorHTMLTest do
     assert body =~ "<!DOCTYPE html>"
     assert body =~ ~s(/assets/css/app.css)
     assert body =~ ~r/<nav[^>]*aria-label="Main"/
-    assert body =~ "Page not found"
+    assert body =~ "Website being updated"
   end
 
   describe "related prints on the 404 page" do
@@ -48,7 +45,7 @@ defmodule JanPaintingsWeb.ErrorHTMLTest do
         |> html_response(404)
 
       assert body =~ ~s(id="related-prints")
-      assert body =~ "Perhaps you were looking for"
+      assert body =~ "Click on an image for the full description"
       assert body =~ ~s(href="/prints/old-masters/boyvin-queen-ino-addressing)
     end
 
@@ -66,7 +63,7 @@ defmodule JanPaintingsWeb.ErrorHTMLTest do
     test "no related prints leaves the section out", %{conn: conn} do
       for path <- ["/no-such-page-xyzzy", "/.html", "/wp-login.php"] do
         body = conn |> get(path) |> html_response(404)
-        assert body =~ "Page not found"
+        assert body =~ "Website being updated"
         refute body =~ "related-prints"
       end
 
@@ -88,7 +85,7 @@ defmodule JanPaintingsWeb.ErrorHTMLTest do
             "/" <> String.duplicate("a", 5_000)
           ] do
         body = build_conn() |> get(path) |> html_response(404)
-        assert body =~ "Page not found", "no 404 page for #{inspect(path)}"
+        assert body =~ "Website being updated", "no 404 page for #{inspect(path)}"
         refute body =~ "related-prints", "unexpected suggestions for #{inspect(path)}"
         refute body =~ "<script>alert"
       end
