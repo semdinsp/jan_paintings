@@ -345,8 +345,12 @@ p { text-wrap: pretty; }
   display: none;
   font-size: clamp(0.75rem, 1.6vmin, 1.125rem);
   letter-spacing: 0.02em;
-  color: rgb(255 255 255 / 0.8);
-  text-shadow: 0 0 3px rgb(0 0 0 / 0.6);
+  /* The selected menu item's rose and weight. The rose is fixed to its
+     light-theme value because the print behind it doesn't change with the
+     theme. The white halo keeps it readable on dark prints. */
+  color: #9b464d;
+  font-weight: 600;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 6px #fff;
   pointer-events: none;
   user-select: none;
 }
