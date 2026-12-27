@@ -13,6 +13,9 @@ defmodule JanPaintingsWeb.Endpoint do
     secure: Application.compile_env(:jan_paintings, :secure_session_cookie, false)
   ]
 
+  # Send the old static site's URLs to their new pages.
+  plug JanPaintingsWeb.Plugs.LegacyRedirects
+
   # Send other hostnames to the canonical one, when configured.
   plug JanPaintingsWeb.Plugs.CanonicalHost
 
