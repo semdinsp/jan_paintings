@@ -338,15 +338,19 @@ p { text-wrap: pretty; }
   height: 100%;
   object-fit: contain;
 }
-/* Site address over the larger image's bottom-right corner, placed by app.js
+/* Site address over the larger image's lower right, placed by app.js
    because object-fit leaves the image's edges inside its box. */
 .print-lightbox-watermark {
   position: absolute;
   display: none;
   font-size: clamp(0.75rem, 1.6vmin, 1.125rem);
   letter-spacing: 0.02em;
-  color: rgb(255 255 255 / 0.8);
-  text-shadow: 0 0 3px rgb(0 0 0 / 0.6);
+  /* The selected menu item's rose, fixed to its light-theme value because the
+     print behind it doesn't change with the theme. The bold weight and white
+     halo keep it readable on dark prints. */
+  color: #9b464d;
+  font-weight: 700;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 6px #fff;
   pointer-events: none;
   user-select: none;
 }

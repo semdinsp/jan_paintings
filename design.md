@@ -57,7 +57,7 @@ Rules:
 
 The `.type-eyebrow` class sets its own font family, so an eyebrow stays sans even when it is a heading element.
 
-Load from Google Fonts: `EB Garamond:ital,wght@0,400;0,500;1,400` and `Source Sans 3:ital,wght@0,400;0,500;0,600;1,400` (the italic is for additional notes).
+Load from Google Fonts: `EB Garamond:ital,wght@0,400;0,500;1,400` and `Source Sans 3:ital,wght@0,400;0,500;0,600;0,700;1,400` (the bold is for the larger view's watermark, the italic for additional notes).
 Use `text-wrap: pretty` on paragraphs and `text-wrap: balance` on headings.
 
 ## 4. Layout
