@@ -338,7 +338,7 @@ p { text-wrap: pretty; }
   height: 100%;
   object-fit: contain;
 }
-/* Site address over the larger image's bottom-right corner, placed by app.js
+/* Site address over the larger image's lower right, placed by app.js
    because object-fit leaves the image's edges inside its box. */
 .print-lightbox-watermark {
   position: absolute;

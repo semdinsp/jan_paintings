@@ -80,9 +80,10 @@ document.addEventListener("click", event => {
   }
 })
 
-// Puts the watermark just inside the bottom-right corner of the larger image as
-// drawn. The image fills the stage with object-fit: contain, so its visible
-// edges are worked out from its natural size.
+// Puts the watermark just inside the right edge of the larger image as drawn, a
+// fifth of the image's height up from its bottom edge. The image fills the
+// stage with object-fit: contain, so its visible edges are worked out from its
+// natural size.
 function placeLightboxWatermark() {
   const image = document.getElementById("print-lightbox-image")
   const mark = document.getElementById("print-lightbox-watermark")
@@ -90,11 +91,12 @@ function placeLightboxWatermark() {
 
   const scale = Math.min(image.clientWidth / image.naturalWidth, image.clientHeight / image.naturalHeight)
   const drawnRight = image.offsetLeft + (image.clientWidth + image.naturalWidth * scale) / 2
-  const drawnBottom = image.offsetTop + (image.clientHeight + image.naturalHeight * scale) / 2
+  const drawnHeight = image.naturalHeight * scale
+  const drawnBottom = image.offsetTop + (image.clientHeight + drawnHeight) / 2
   const inset = 12
 
   mark.style.right = `${image.offsetParent.clientWidth - drawnRight + inset}px`
-  mark.style.bottom = `${image.offsetParent.clientHeight - drawnBottom + inset}px`
+  mark.style.bottom = `${image.offsetParent.clientHeight - drawnBottom + drawnHeight / 5}px`
   mark.setAttribute("data-placed", "")
 }
 
