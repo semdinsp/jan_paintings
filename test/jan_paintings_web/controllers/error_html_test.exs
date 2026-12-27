@@ -44,10 +44,11 @@ defmodule JanPaintingsWeb.ErrorHTMLTest do
   end
 
   describe "related prints on the 404 page" do
-    test "an old site URL suggests the print it named", %{conn: conn} do
+    # Exact old URLs are redirected (see LegacyRedirects); this one is cut short.
+    test "an old site URL that isn't redirected suggests the print it named", %{conn: conn} do
       body =
         conn
-        |> get("/BOYVIN%20Rene%20Queen%20Ino%20addressing%20the%20farmers.html")
+        |> get("/BOYVIN%20Rene%20Queen%20Ino.html")
         |> html_response(404)
 
       assert body =~ ~s(id="related-prints")
