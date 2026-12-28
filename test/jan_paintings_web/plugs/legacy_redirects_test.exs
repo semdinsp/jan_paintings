@@ -84,6 +84,7 @@ defmodule JanPaintingsWeb.Plugs.LegacyRedirectsTest do
   /GHISI Giorgio Visitation 1000.html => /prints/old-masters/ghisi-the-visitation-after-francesco-salviati
   /CHAHINE Edgar La Promenade.html => /prints/modern/chahine-la-promenade
   /Selected Old Master Stock Rene Boyvin.html => /prints/old-masters/boyvin-queen-ino-addressing-the-farmers-from-a-set-of-26-plates-after-leonard-th
+  /old masters prints we carry.html => /prints/old-masters
   """
 
   # Old URLs with no equivalent print. They must stay 404.
@@ -126,7 +127,7 @@ defmodule JanPaintingsWeb.Plugs.LegacyRedirectsTest do
   test "every old URL Google requests takes one redirect, on www and without", %{conn: conn} do
     Application.put_env(:jan_paintings, :canonical_host, "janjohnsonprints.com")
     rows = String.split(@requested, "\n", trim: true)
-    assert length(rows) == 77
+    assert length(rows) == 78
 
     for row <- rows, host <- ["janjohnsonprints.com", "www.janjohnsonprints.com"] do
       [old, new] = String.split(row, " => ")

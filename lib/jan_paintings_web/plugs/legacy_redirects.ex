@@ -26,6 +26,7 @@ defmodule JanPaintingsWeb.Plugs.LegacyRedirects do
     "terms of sale" => "/terms-of-sale",
 
     # Old masters
+    "old masters prints we carry" => "/prints/old-masters",
     "selected old master stock rene boyvin" =>
       "/prints/old-masters/boyvin-queen-ino-addressing-the-farmers-from-a-set-of-26-plates-after-leonard-th",
     "kolbe promenade sur l'eau1000" =>
